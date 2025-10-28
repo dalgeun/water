@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>보고서 출처 찾기 도구</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .clear-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .clear-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .results-section {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .source-category {
+            margin-bottom: 30px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .source-category h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .source-category .icon {
+            font-size: 1.5em;
+        }
+
+        .source-list {
+            list-style: none;
+        }
+
+        .source-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .source-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .source-item .source-text {
+            word-break: break-all;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .source-item .source-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .source-item .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .source-item .context {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .no-sources {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 보고서 출처 찾기 도구</h1>
+            <p>보고서 내용을 입력하면 자동으로 출처를 찾아드립니다</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2>보고서 텍스트 입력</h2>
+                <textarea id="reportText" placeholder="보고서 내용을 여기에 붙여넣으세요...&#10;&#10;예시:&#10;- URL이 포함된 텍스트: https://example.com/article&#10;- 인용 번호: [1], [2], [3]&#10;- 저자-연도 형식: (Smith, 2020), (김철수, 2021)&#10;- DOI: doi:10.1234/example&#10;- 각주 형식: ¹, ², ³"></textarea>
+
+                <div class="button-container">
+                    <button class="analyze-btn" onclick="analyzeReport()">🔍 출처 분석</button>
+                    <button class="clear-btn" onclick="clearAll()">🗑️ 초기화</button>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <h2>분석 결과</h2>
+
+                <div class="stats" id="stats"></div>
+
+                <div id="sourcesContainer"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with ❤️ | No API Key Required | 100% Client-Side Processing
+        </div>
+    </div>
+
+    <script>
+        function analyzeReport() {
+            const text = document.getElementById('reportText').value.trim();
+
+            if (!text) {
+                alert('보고서 내용을 입력해주세요.');
+                return;
+            }
+
+            // 다양한 출처 패턴 감지
+            const sources = {
+                urls: findURLs(text),
+                dois: findDOIs(text),
+                citations: findCitations(text),
+                footnotes: findFootnotes(text),
+                authorYear: findAuthorYear(text),
+                references: findReferences(text)
+            };
+
+            displayResults(sources, text);
+        }
+
+        function findURLs(text) {
+            const urlRegex = /(https?:\/\/[^\s]+)/gi;
+            const matches = text.match(urlRegex) || [];
+            const urls = [];
+
+            matches.forEach(url => {
+                const context = getContext(text, url);
+                urls.push({ text: url, context, type: 'url' });
+            });
+
+            return urls;
+        }
+
+        function findDOIs(text) {
+            const doiRegex = /(doi:\s*10\.\d{4,}\/[^\s]+)|(10\.\d{4,}\/[^\s]+)/gi;
+            const matches = text.match(doiRegex) || [];
+            const dois = [];
+
+            matches.forEach(doi => {
+                const context = getContext(text, doi);
+                const cleanDoi = doi.replace(/^doi:\s*/i, '');
+                dois.push({
+                    text: doi,
+                    link: `https://doi.org/${cleanDoi}`,
+                    context,
+                    type: 'doi'
+                });
+            });
+
+            return dois;
+        }
+
+        function findCitations(text) {
+            const citationRegex = /\[(\d+)\]/g;
+            const matches = [...text.matchAll(citationRegex)];
+            const citations = [];
+
+            matches.forEach(match => {
+                const context = getContext(text, match[0]);
+                citations.push({
+                    text: match[0],
+                    number: match[1],
+                    context,
+                    type: 'citation'
+                });
+            });
+
+            return citations;
+        }
+
+        function findFootnotes(text) {
+            const footnoteRegex = /[¹²³⁴⁵⁶⁷⁸⁹⁰]+/g;
+            const matches = text.match(footnoteRegex) || [];
+            const footnotes = [];
+
+            matches.forEach(fn => {
+                const context = getContext(text, fn);
+                footnotes.push({ text: fn, context, type: 'footnote' });
+            });
+
+            return footnotes;
+        }
+
+        function findAuthorYear(text) {
+            const authorYearRegex = /\(([가-힣A-Za-z\s]+),?\s*(\d{4})\)/g;
+            const matches = [...text.matchAll(authorYearRegex)];
+            const authorYears = [];
+
+            matches.forEach(match => {
+                const context = getContext(text, match[0]);
+                authorYears.push({
+                    text: match[0],
+                    author: match[1].trim(),
+                    year: match[2],
+                    context,
+                    type: 'author-year'
+                });
+            });
+
+            return authorYears;
+        }
+
+        function findReferences(text) {
+            // 참고문헌 섹션 찾기
+            const refSectionRegex = /(참고문헌|References?|Bibliography)[\s\S]*$/i;
+            const refMatch = text.match(refSectionRegex);
+
+            if (!refMatch) return [];
+
+            const refSection = refMatch[0];
+            const lines = refSection.split('\n');
+            const references = [];
+
+            lines.forEach(line => {
+                line = line.trim();
+                // 번호가 있는 참고문헌 항목 찾기
+                if (/^\[?\d+\]?\.?\s+.{10,}/.test(line)) {
+                    references.push({
+                        text: line,
+                        type: 'reference'
+                    });
+                }
+            });
+
+            return references;
+        }
+
+        function getContext(text, searchText, contextLength = 100) {
+            const index = text.indexOf(searchText);
+            if (index === -1) return '';
+
+            const start = Math.max(0, index - contextLength);
+            const end = Math.min(text.length, index + searchText.length + contextLength);
+
+            let context = text.substring(start, end);
+            if (start > 0) context = '...' + context;
+            if (end < text.length) context = context + '...';
+
+            return context;
+        }
+
+        function displayResults(sources, originalText) {
+            const resultsSection = document.getElementById('resultsSection');
+            const statsContainer = document.getElementById('stats');
+            const sourcesContainer = document.getElementById('sourcesContainer');
+
+            // 총 출처 개수 계산
+            const totalSources = Object.values(sources).reduce((sum, arr) => sum + arr.length, 0);
+
+            if (totalSources === 0) {
+                sourcesContainer.innerHTML = '<div class="no-sources">출처를 찾을 수 없습니다. 보고서에 URL, 인용, 참고문헌 등이 포함되어 있는지 확인해주세요.</div>';
+                statsContainer.innerHTML = '';
+                resultsSection.classList.add('show');
+                return;
+            }
+
+            // 통계 표시
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="number">${totalSources}</div>
+                    <div class="label">총 출처 개수</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${sources.urls.length}</div>
+                    <div class="label">URL</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${sources.citations.length}</div>
+                    <div class="label">인용</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${sources.references.length}</div>
+                    <div class="label">참고문헌</div>
+                </div>
+            `;
+
+            // 출처 카테고리별로 표시
+            let html = '';
+
+            if (sources.urls.length > 0) {
+                html += createSourceCategory('🔗 URL', sources.urls, (item) => {
+                    return `<a href="${item.text}" target="_blank" class="source-link">${item.text}</a>
+                            ${item.context ? `<div class="context">${escapeHtml(item.context)}</div>` : ''}`;
+                });
+            }
+
+            if (sources.dois.length > 0) {
+                html += createSourceCategory('📄 DOI', sources.dois, (item) => {
+                    return `<a href="${item.link}" target="_blank" class="source-link">${item.text}</a>
+                            ${item.context ? `<div class="context">${escapeHtml(item.context)}</div>` : ''}`;
+                });
+            }
+
+            if (sources.citations.length > 0) {
+                html += createSourceCategory('📌 인용 번호', sources.citations, (item) => {
+                    return `인용 번호: <strong>${item.text}</strong>
+                            ${item.context ? `<div class="context">${escapeHtml(item.context)}</div>` : ''}`;
+                });
+            }
+
+            if (sources.authorYear.length > 0) {
+                html += createSourceCategory('👤 저자-연도', sources.authorYear, (item) => {
+                    return `${item.author} (${item.year})
+                            ${item.context ? `<div class="context">${escapeHtml(item.context)}</div>` : ''}`;
+                });
+            }
+
+            if (sources.footnotes.length > 0) {
+                html += createSourceCategory('📝 각주', sources.footnotes, (item) => {
+                    return `각주: ${item.text}
+                            ${item.context ? `<div class="context">${escapeHtml(item.context)}</div>` : ''}`;
+                });
+            }
+
+            if (sources.references.length > 0) {
+                html += createSourceCategory('📚 참고문헌', sources.references, (item) => {
+                    return `<div class="source-text">${escapeHtml(item.text)}</div>`;
+                });
+            }
+
+            sourcesContainer.innerHTML = html;
+            resultsSection.classList.add('show');
+
+            // 결과로 스크롤
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function createSourceCategory(title, items, renderFunc) {
+            const uniqueItems = [...new Set(items.map(item => JSON.stringify(item)))].map(str => JSON.parse(str));
+
+            let html = `<div class="source-category">
+                            <h3><span class="icon">${title.split(' ')[0]}</span> ${title.split(' ').slice(1).join(' ')} (${uniqueItems.length}개)</h3>
+                            <ul class="source-list">`;
+
+            uniqueItems.forEach(item => {
+                html += `<li class="source-item">${renderFunc(item)}</li>`;
+            });
+
+            html += `</ul></div>`;
+            return html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function clearAll() {
+            document.getElementById('reportText').value = '';
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('sourcesContainer').innerHTML = '';
+            document.getElementById('stats').innerHTML = '';
+        }
+
+        // 엔터키로 분석 실행 (Ctrl+Enter)
+        document.getElementById('reportText').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                analyzeReport();
+            }
+        });
+    </script>
+</body>
+</html>
